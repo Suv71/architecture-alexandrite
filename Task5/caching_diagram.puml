@@ -1,0 +1,29 @@
+@startuml Caching Diagram
+title Диаграмма последовательности действий при кэшировании
+
+group  Запрос списка заказов (Read-Through)
+
+group Клиентский запрос
+Operator -> MesAPI : Запрос списка новых заказов
+MesAPI -> Cache : Запрос списка новых заказов
+Cache -> MesAPI : Ответ со списком заказов
+MesAPI -> Operator : Ответ со списком заказов
+end group
+
+group Прогрев кэша
+DB -> Cache : Инициализация списка новых заказов
+end group
+
+end group
+
+
+group Изменение статуса заказа - взятие заказа в работу оператором (Write-Through)
+
+Operator -> MesAPI : Изменение статуса заказа
+MesAPI -> Cache : Инвалидация кэша
+MesAPI -> DB : Измение статуса заказа
+MesAPI -> Operator : ОК
+
+end group
+
+@enduml
